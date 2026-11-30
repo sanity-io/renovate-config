@@ -41,6 +41,7 @@ The default preset, `github>sanity-io/renovate-config`, is a composition of the 
     "github>sanity-io/renovate-config:base",
     "github>sanity-io/renovate-config:semantic-commit-type",
     "github>sanity-io/renovate-config:security",
+    "github>sanity-io/renovate-config:go-private-modules",
     "github>sanity-io/renovate-config:strategy",
     "github>sanity-io/renovate-config:labels",
     "github>sanity-io/renovate-config:lock-file-maintenance",
@@ -117,6 +118,24 @@ To opt out, add the preset to `ignorePresets`:
 ```
 
 To tweak it instead, add your own `packageRules` with a `prPriority`, as rules in your config are applied after the presets.
+
+## Private Go modules
+
+The `go-private-modules` preset, included by default, sets `GOPRIVATE=github.com/sanity-io/*`. Without it, Renovate cannot update `go.sum` when a Go module in `github.com/sanity-io` is private, for example `github.com/sanity-io/go-common`. The public checksum database `sum.golang.org` returns `404 Not Found` for these modules, and Renovate reports an "Artifact update problem".
+
+With `GOPRIVATE`, `go` does not use the public proxy or the checksum database for these modules. It fetches them with git, and Renovate gives git its GitHub token. The Renovate app must have access to the private module repository.
+
+To set a different value, add your own `env` to your `renovate.json`. Values in your config replace the values from the presets:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>sanity-io/renovate-config"],
+  "env": {
+    "GOPRIVATE": "github.com/sanity-io/*,github.com/my-org/*"
+  }
+}
+```
 
 ## Scaling PR noise, gentler onboarding for large projects
 
