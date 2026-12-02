@@ -5,7 +5,6 @@
     "github>sanity-io/renovate-config:base",
     "github>sanity-io/renovate-config:semantic-commit-type",
     "github>sanity-io/renovate-config:security",
-    "github>sanity-io/renovate-config:go-private-modules",
     "github>sanity-io/renovate-config:strategy",
     "github>sanity-io/renovate-config:labels",
     "github>sanity-io/renovate-config:lock-file-maintenance",
