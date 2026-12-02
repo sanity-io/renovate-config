@@ -41,7 +41,6 @@ The default preset, `github>sanity-io/renovate-config`, is a composition of the 
     "github>sanity-io/renovate-config:base",
     "github>sanity-io/renovate-config:semantic-commit-type",
     "github>sanity-io/renovate-config:security",
-    "github>sanity-io/renovate-config:go-private-modules",
     "github>sanity-io/renovate-config:strategy",
     "github>sanity-io/renovate-config:labels",
     "github>sanity-io/renovate-config:lock-file-maintenance",
@@ -121,9 +120,21 @@ To tweak it instead, add your own `packageRules` with a `prPriority`, as rules i
 
 ## Private Go modules
 
-The `go-private-modules` preset, included by default, sets `GOPRIVATE=github.com/sanity-io/*`. Without it, Renovate cannot update `go.sum` when a Go module in `github.com/sanity-io` is private, for example `github.com/sanity-io/go-common`. The public checksum database `sum.golang.org` returns `404 Not Found` for these modules, and Renovate reports an "Artifact update problem".
+The `go-private-modules` preset sets `GOPRIVATE=github.com/sanity-io/*`. Without it, Renovate cannot update `go.sum` when a Go module in `github.com/sanity-io` is private, for example `github.com/sanity-io/go-common`. The public checksum database `sum.golang.org` returns `404 Not Found` for these modules, and Renovate reports an "Artifact update problem".
 
 With `GOPRIVATE`, `go` does not use the public proxy or the checksum database for these modules. It fetches them with git, and Renovate gives git its GitHub token. The Renovate app must have access to the private module repository.
+
+The preset is not part of the default preset. Not every Renovate instance allows `GOPRIVATE` in `env`, and one that does not rejects the whole config with ``Env variable name `GOPRIVATE` is not allowed by this Renovate instance's `allowedEnv` `` and stops opening PRs. Only add it to repos where the Renovate instance has `GOPRIVATE` in `allowedEnv`, as the Mend-hosted app does through `global:safeEnv`:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>sanity-io/renovate-config",
+    "github>sanity-io/renovate-config:go-private-modules"
+  ]
+}
+```
 
 To set a different value, add your own `env` to your `renovate.json`. Values in your config replace the values from the presets:
 
